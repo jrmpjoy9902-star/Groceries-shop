@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>龍與地下城 (DnD 2024) - 村落雜貨店</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f4ecd8; color: #3c2d1d; padding: 20px; }
+        .container { max-width: 900px; margin: auto; background: #fffaf0; padding: 20px; border-radius: 8px; box-shadow: 0 4px 8px rgba(0,0,0,0.2); }
+        h1 { text-align: center; color: #8b0000; }
+        .filters { text-align: center; margin-bottom: 20px; }
+        button { padding: 10px 15px; margin: 5px; border: none; border-radius: 4px; cursor: pointer; background-color: #c49a45; color: white; font-weight: bold; }
+        button:hover { background-color: #a67c2b; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 15px; }
+        .card { background: #fff8dc; padding: 15px; border: 1px solid #d4a373; border-radius: 6px; position: relative; }
+        .card h3 { margin: 0 0 10px 0; color: #8b0000; }
+        .card p { margin: 5px 0; font-size: 0.9em; }
+        .badge { display: inline-block; padding: 3px 8px; border-radius: 4px; font-size: 0.8em; color: white; margin-bottom: 10px; }
+        .badge-common { background-color: #6c757d; }
+        .badge-magic { background-color: #6f42c1; }
+        .stock { font-weight: bold; color: #b7410e; float: right; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>🌲 橡木村雜貨鋪</h1>
+    
+    <div class="filters">
+        <button onclick="filterItems('all')">顯示全部</button>
+        <button onclick="filterItems('gear')">一般裝備/物資</button>
+        <button onclick="filterItems('magic')">常見魔法道具</button>
+    </div>
+
+    <div class="grid" id="shopItems">
+        <!-- 物品將由 JavaScript 生成 -->
+    </div>
+</div>
+
+<script>
+const items = [
+    // 一般裝備 (40件)
+    { name: "背包 (Backpack)", category: "gear", type: "裝備", price: "2 gp", desc: "可容納 1 立方英尺或 30 磅的物品。", qty: "庫存: 5" },
+    { name: "火把 (Torch)", category: "gear", type: "裝備", price: "1 cp", desc: "燃燒 1 小時，提供 20 呎明亮光照與 20 呎微光光照。", qty: "庫存: 20" },
+    { name: "口糧 (Rations)", category: "gear", type: "補給", price: "5 sp", desc: "一天份的耐保存食物。", qty: "庫存: 30" },
+    { name: "水袋 (Waterskin)", category: "gear", type: "補給", price: "2 sp", desc: "可裝滿 4 磅的水或其他液體。", qty: "庫存: 8" },
+    { name: "麻繩 (Hempen Rope - 50呎)", category: "gear", type: "裝備", price: "1 gp", desc: "承重 10 磅的粗麻繩。", qty: "庫存: 6" },
+    { name: "口哨 (Whistle)", category: "gear", type: "工具", price: "5 cp", desc: "聲音可傳出很遠。", qty: "庫存: 4" },
+    { name: "鐵撬 (Crowbar)", category: "gear", type: "工具", price: "2 gp", desc: "在進行需要撬開物品的力氣檢定時具有優勢。", qty: "庫存: 2" },
+    { name: "捕獸夾 (Bear Trap)", category: "gear", type: "陷阱", price: "5 gp", desc: "夾住踩中的生物，並造成少許傷害。", qty: "庫存: 3" },
+    { name: "帳篷 (Tent)", category: "gear", type: "裝備", price: "2 gp", desc: "提供兩名中型生物舒適的露營空間。", qty: "庫存: 4" },
+    { name: "鋼瓶 (Flask)", category: "gear", type: "裝備", price: "2 cp", desc: "空鐵瓶，可裝油或酒。", qty: "庫存: 12" },
+    { name: "粉筆 (Chalk)", category: "gear", type: "工具", price: "1 cp", desc: "一小塊粉筆，用於標記路線。", qty: "庫存: 25" },
+    { name: "漁具 (Fishing Tackle)", category: "gear", type: "工具", price: "1 gp", desc: "內含魚鉤、釣線與浮標。", qty: "庫存: 5" },
+    { name: "釘子 (Pitons)", category: "gear", type: "工具", price: "5 cp", desc: "用於攀爬時釘入岩壁的鐵釘（10入）。", qty: "庫存: 10" },
+    { name: "油 (Oil - 瓶)", category: "gear", type: "補給", price: "1 sp", desc: "可用於提燈或投擲作為燃燒彈。", qty: "庫存: 10" },
+    { name: "防蚊液 (Bug Repellent)", category: "gear", type: "補給", price: "5 sp", desc: "塗抹後避免蚊蟲叮咬（在野外生存時有用）。", qty: "庫存: 15" },
+    { name: "肥皂 (Soap)", category: "gear", type: "生活", price: "2 cp", desc: "保持清潔的基礎物資。", qty: "庫存: 20" },
+    { name: "縫紉針 (Sewing Needle)", category: "gear", type: "生活", price: "1 sp", desc: "用於修補裝備。", qty: "庫存: 8" },
+    { name: "墨水 (Ink - 瓶)", category: "gear", type: "工具", price: "10 gp", desc: "一盎司的黑色墨水。", qty: "庫存: 3" },
+    { name: "羊皮紙 (Parchment)", category: "gear", type: "工具", price: "1 sp", desc: "用於書寫或繪製地圖。", qty: "庫存: 30" },
+    { name: "蠟燭 (Candle)", category: "gear", type: "裝備", price: "1 cp", desc: "燃燒 1 小時，微光照亮 5 呎。", qty: "庫存: 35" },
+    { name: "鐵鍋 (Iron Pot)", category: "gear", type: "裝備", price: "2 gp", desc: "適合野外烹煮的堅固鐵鍋。", qty: "庫存: 3" },
+    { name: "磨刀石 (Whetstone)", category: "gear", type: "生活", price: "1 cp", desc: "用於保持武器鋒利。", qty: "庫存: 15" },
+    { name: "鏟子 (Shovel)", category: "gear", type: "工具", price: "2 gp", desc: "用於挖土或挖掘障礙物。", qty: "庫存: 4" },
+    { name: "錘子 (Hammer)", category: "gear", type: "工具", price: "1 gp", desc: "木工或敲擊釘子的工具。", qty: "庫存: 5" },
+    { name: "小刀 (Knife, tiny)", category: "gear", type: "生活", price: "2 sp", desc: "切水果或剝皮用的多功能小刀。", qty: "庫存: 10" },
+    { name: "手推車 (Cart)", category: "gear", type: "載具", price: "15 gp", desc: "簡易的手推車，可載重約 200 磅。", qty: "庫存: 1" },
+    { name: "布料 (Cloth)", category: "gear", type: "生活", price: "5 sp", desc: "一碼粗布，可用於包紮或縫補。", qty: "庫存: 20" },
+    { name: "火絨盒 (Tinderbox)", category: "gear", type: "裝備", price: "5 sp", desc: "生火必備工具。", qty: "庫存: 8" },
+    { name: "鐵鏈 (Chain - 10呎)", category: "gear", type: "裝備", price: "5 gp", desc: "極為堅固的鐵鏈。", qty: "庫存: 3" },
+    { name: "鎖 (Lock)", category: "gear", type: "工具", price: "10 gp", desc: "普通的掛鎖與一把鑰匙。", qty: "庫存: 2" },
+    { name: "鐵釘 (Iron Spikes)", category: "gear", type: "工具", price: "1 cp", desc: "固定門窗或攀爬使用。", qty: "庫存: 20" },
+    { name: "背包護罩 (Backpack Cover)", category: "gear", type: "裝備", price: "5 sp", desc: "防水護罩。", qty: "庫存: 5" },
+    { name: "信封 (Envelopes)", category: "gear", type: "生活", price: "5 cp", desc: "一疊信封。", qty: "庫存: 10" },
+    { name: "火把架 (Sconce)", category: "gear", type: "生活", price: "1 gp", desc: "固定在牆上的火把架。", qty: "庫存: 6" },
+    { name: "木柴 (Firewood)", category: "gear", type: "生活", price: "2 cp", desc: "一捆乾燥的木柴。", qty: "庫存: 40" },
+    { name: "木炭 (Charcoal)", category: "gear", type: "生活", price: "2 cp", desc: "繪圖或生火使用。", qty: "庫存: 15" },
+    { name: "玻璃彈珠 (Marbles)", category: "gear", type: "工具", price: "1 sp", desc: "丟在地上使敵人滑倒。", qty: "庫存: 10" },
+    { name: "胡椒 (Pepper)", category: "gear", type: "補給", price: "1 gp", desc: "稀有的調味香料。", qty: "庫存: 5" },
+    { name: "烈酒 (Liquor)", category: "gear", type: "補給", price: "2 sp", desc: "烈性酒，可用於飲用或消毒。", qty: "庫存: 12" },
+    { name: "水桶 (Bucket)", category: "gear", type: "生活", price: "5 cp", desc: "木製水桶。", qty: "庫存: 6" },
+
+    // 常見魔法道具 (10件)
+    { name: "治療藥水 (Potion of Healing)", category: "magic", type: "藥水", price: "50 gp", desc: "飲用後恢復 $\\text{1d4+4}$ 點生命值。", qty: "庫存: 3" },
+    { name: "浮空術捲軸 (Scroll of Levitate)", category: "magic", type: "捲軸", price: "75 gp", desc: "可施放一次 2 環浮空術。", qty: "庫存: 1" },
+    { name: "防護戒指 (Ring of Protection)", category: "magic", type: "戒指", price: "100 gp", desc: "穿戴者在 AC 與豁免檢定上獲得 +1 加值。", qty: "庫存: 1" },
+    { name: "法師護甲藥水 (Potion of Mage Armor)", category: "magic", type: "藥水", price: "50 gp", desc: "飲用後自身基礎 AC 變為 13 + 敏捷修正。", qty: "庫存: 2" },
+    { name: "無底袋 (Bag of Holding)", category: "magic", type: "奇物", price: "400 gp", desc: "內部空間遠大於外觀，可容納大量重物。", qty: "庫存: 1" },
+    { name: "微光燈籠 (Lantern of Revealing)", category: "magic", type: "奇物", price: "300 gp", desc: "點燃後可照亮隱形生物。", qty: "庫存: 1" },
+    { name: "飛行掃帚 (Broom of Flying)", category: "magic", type: "奇物", price: "500 gp", desc: "可騎乘飛行，飛行速度 50 呎。", qty: "庫存: 1" },
+    { name: "飛行藥水 (Potion of Flying)", category: "magic", type: "藥水", price: "200 gp", desc: "獲得飛行速度 60 呎，持續 1 小時。", qty: "庫存: 1" },
+    { name: "防死結界捲軸 (Scroll of Death Ward)", category: "magic", type: "捲軸", price: "300 gp", desc: "防止一次即死傷害，改為保留 1 點生命值。", qty: "庫存: 1" },
+    { name: "鷹眼藥水 (Potion of Animal Friendship)", category: "magic", type: "藥水", price: "50 gp", desc: "獲得與動物溝通的能力，持續 1 小時。", qty: "庫存: 2" }
+];
+
+function renderItems(itemsToRender) {
+    const grid = document.getElementById('shopItems');
+    grid.innerHTML = '';
+    
+    itemsToRender.forEach(item => {
+        const isMagic = item.category === 'magic';
+        const badgeClass = isMagic ? 'badge badge-magic' : 'badge badge-common';
+        const badgeText = isMagic ? '常見魔法道具' : '一般物資';
+        
+        const card = document.createElement('div');
+        card.className = 'card';
+        card.innerHTML = `
+            <span class="stock">${item.qty}</span>
+            <span class="${badgeClass}">${badgeText}</span>
+            <h3>${item.name}</h3>
+            <p><strong>分類：</strong>${item.type}</p>
+            <p><strong>價格：</strong>${item.price}</p>
+            <p><strong>說明：</strong>${item.desc}</p>
+        `;
+        grid.appendChild(card);
+    });
+}
+
+function filterItems(category) {
+    if (category === 'all') {
+        renderItems(items);
+    } else {
+        const filtered = items.filter(item => item.category === category);
+        renderItems(filtered);
+    }
+}
+
+// 預設顯示全部
+renderItems(items);
+</script>
+
+</body>
+</html>
